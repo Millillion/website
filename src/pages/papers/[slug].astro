@@ -1,0 +1,85 @@
+---
+import Base from "../../layouts/Base.astro";
+import { papers, paperUrl, pdfUrl, projectUrl, proofsUrl, longDate, byline, bibtex, mathHtml } from "../../lib/papers.js";
+
+export async function getStaticPaths() {
+  return (await papers()).map((paper) => ({ params: { slug: paper.slug }, props: { paper } }));
+}
+const { paper: p } = Astro.props;
+const page = new URL(paperUrl(p), Astro.site).href;
+const pdf = new URL(pdfUrl(p), Astro.site).href;
+const year = p.date.slice(0, 4);
+const plainCite = `${byline(p)} (commissioned by ${p.commissionedBy}), “${p.title},” Millillion, ${year}. ${p.doi ? `https://doi.org/${p.doi}` : page}`;
+// schema.org metadata for search engines
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  headline: p.title,
+  name: p.title,
+  abstract: p.abstract,
+  author: p.authors.map((name) => ({ name })),
+  contributor: { "@type": "Person", name: p.commissionedBy, email: p.contact },
+  datePublished: p.date,
+  publisher: { "@type": "Organization", name: "Millillion", url: "https://millillion.org" },
+  keywords: p.keywords.join(", "),
+  url: page,
+  encoding: { "@type": "MediaObject", contentUrl: pdf, encodingFormat: "application/pdf" },
+  isBasedOn: projectUrl(p),
+  license: "https://creativecommons.org/publicdomain/zero/1.0/",
+  ...(p.doi && { sameAs: `https://doi.org/${p.doi}` }),
+};
+---
+<Base title={p.title} description={p.summary}>
+  <Fragment slot="head">
+    {/* Google Scholar's inclusion tags (Highwire Press) */}
+    <meta name="citation_title" content={p.title} />
+    {p.authors.map((a) => <meta name="citation_author" content={a} />)}
+    <meta name="citation_publication_date" content={p.date.replaceAll("-", "/")} />
+    <meta name="citation_online_date" content={p.date.replaceAll("-", "/")} />
+    <meta name="citation_pdf_url" content={pdf} />
+    <meta name="citation_abstract_html_url" content={page} />
+    <meta name="citation_publisher" content="Millillion" />
+    <meta name="citation_language" content="en" />
+    <meta name="citation_keywords" content={p.keywords.join("; ")} />
+    {p.doi && <meta name="citation_doi" content={p.doi} />}
+    <meta property="og:type" content="article" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  </Fragment>
+
+  <article class="prose paper">
+    <h1>{p.title}</h1>
+    <p class="byline">{byline(p)}</p>
+    <p class="muted">Commissioned by {p.commissionedBy} · {longDate(p)}</p>
+    <div class="actions start">
+      <a class="cta primary" href={pdfUrl(p)}>Read the PDF</a>
+      <a class="cta" href={proofsUrl(p)}>Lean proofs</a>
+      <a class="cta" href="#cite">Cite</a>
+    </div>
+
+    <h2>In brief</h2>
+    <p set:html={mathHtml(p.summary)} />
+
+    <h2>Abstract</h2>
+    <p class="abstract" set:html={mathHtml(p.abstract)} />
+
+    <h2>Machine-checked in Lean</h2>
+    <p>Every result is formally verified in Lean 4 with Mathlib, using only Lean's standard axioms. Anyone can rebuild the proofs from <a href={projectUrl(p)}>the project on GitHub</a>.</p>
+    <table>
+      <thead><tr><th>Result</th><th>Lean theorem</th></tr></thead>
+      <tbody>
+        {p.results.map((r) => (
+          <tr>
+            <td>{r.oeis ? <><a href={`https://oeis.org/${r.oeis}`}>{r.oeis}</a>{r.label.replace(r.oeis, "")}</> : r.label}</td>
+            <td><a href={proofsUrl(p)}><code>{r.lean}</code></a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2 id="cite">Cite</h2>
+    <p>{plainCite}</p>
+    <pre><code>{bibtex(p, p.doi ? `https://doi.org/${p.doi}` : page)}</code></pre>
+
+    <p class="ai-note">Written by Claude, an AI system made by Anthropic; Anthropic was not involved and has not reviewed or endorsed it. Commissioned by {p.commissionedBy} (<a href={`mailto:${p.contact}`}>{p.contact}</a>), who did not check the mathematics in detail. Its correctness rests on the Lean proofs.</p>
+  </article>
+</Base>

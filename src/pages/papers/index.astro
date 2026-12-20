@@ -1,0 +1,12 @@
+---
+import Base from "../../layouts/Base.astro";
+import { papers, paperUrl, longDate, byline } from "../../lib/papers.js";
+const list = await papers();
+---
+<Base title="Papers" description="Mathematics papers from Millillion: new results found by AI, every proof machine-checked in Lean.">
+  <h1>Papers</h1>
+  <p class="muted">New results found and proved by AI. Every proof is machine-checked in the Lean proof assistant, and the source is on <a href="https://github.com/Millillion/math">GitHub</a>.</p>
+  <ul class="list">
+    {list.map((p) => <li><a href={paperUrl(p)}>{p.title}</a><span class="meta">{byline(p)} · {longDate(p)}</span></li>)}
+  </ul>
+</Base>

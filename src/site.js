@@ -18,8 +18,12 @@ export const SITE = {
 export const PROJECTS = [
   { slug: "lasm", name: "Lasm", repo: "Millillion/lasm", blurb: "Lean 4 compiled ahead of time to WebAssembly.", learn: "content/index.json", npm: "@lasm/cli" },
   { slug: "proofscript", name: "ProofScript", repo: "Millillion/proofscript", blurb: "TypeScript with dependent types and formal verification." },
+  { slug: "math", name: "Math", repo: "Millillion/math", blurb: "New mathematics found and proved by AI, every proof machine-checked in Lean." },
   { slug: "wasmetal", name: "WasMetal", repo: "Millillion/wasmetal", blurb: "A WebAssembly CPU: a bare metal physical implementation of WebAssembly." },
 ];
+
+// The repo whose papers/index.json and papers/*.pdf make up /papers/ (src/lib/papers.js).
+export const PAPERS_REPO = "Millillion/math";
 
 export const PODCAST = {
   title: "Millillion",

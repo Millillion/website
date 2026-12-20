@@ -162,3 +162,8 @@ footer.site .mark { font-family: var(--serif); letter-spacing: 0.08em; }
   .signup-form button { justify-self: stretch; }
 }
 .signup-form[hidden] { display: none; }
+/* papers */
+.paper .byline { font: 600 1.15rem/1.4 var(--serif); margin: 0 0 0.2em; letter-spacing: 0.04em; }
+.paper .actions.start { justify-content: flex-start; margin: 28px 0 8px; }
+.paper .abstract { font-size: 16px; }
+.paper .ai-note { margin-top: 3em; }

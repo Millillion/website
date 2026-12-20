@@ -12,6 +12,12 @@ To change those pages, edit the README on GitHub; the site picks it up within th
 - Blog posts: `src/content/blog/<slug>.md` with frontmatter `title`, `date`, `description` (and optional `draft: true`).
 - Podcast episodes: `src/content/podcast/<slug>.md` with `title`, `date`, `description`, `audio` (R2 URL), `audioBytes`, `duration` ("HH:MM:SS"), and optional `youtube` (video id) and `blog` (companion post slug). The body holds show notes and the transcript.
 
+## Papers
+- `/papers/` lists every paper, and `/papers/<slug>/` is each paper's page: summary, abstract, the Lean theorems, and a citation. The PDF is served from the site at `/papers/<slug>.pdf`, which Google Scholar needs.
+- The papers live in [Millillion/math](https://github.com/Millillion/math): `papers/index.json` holds each paper's details and `papers/<slug>.pdf` its PDF. The site reads both at build time (`src/lib/papers.js`); nothing is copied into this repo.
+- Each paper page carries Google Scholar's `citation_*` tags and schema.org `ScholarlyArticle` data.
+- To preview from a local checkout: `PAPERS_LOCAL=/path/to/math npm run build`.
+
 ## Learn (AI-generated, per project)
 - `/learn/` is its own section, next to Blog and Podcast. It covers every project with `learn` in `src/site.js`.
 - **Streams.** `/learn/` is split into four streams, set by each page's `kind` (`STREAMS` in `src/lib/learn.js`). Each stream has its own page at `/learn/<stream>/` and its own feed at `/learn/<stream>/rss.xml`:
@@ -28,7 +34,8 @@ To change those pages, edit the README on GitHub; the site picks it up within th
 `sync-content.yml` runs hourly, except on a Sunday in US Eastern time (its crons skip Sunday, and its `sunday` job skips a late scheduled run that starts on Sunday). It pins, in `src/data/content-sync.json`, the latest commit of:
 - each project's README;
 - the org profile README;
-- each project's Learn content.
+- each project's Learn content;
+- the math repo's `papers/` folder (papers and their PDFs).
 
 A changed pin is a commit, and that commit redeploys the site, so edits on GitHub show here within the hour.
 

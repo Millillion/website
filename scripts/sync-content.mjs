@@ -4,13 +4,14 @@
 //   and the org profile README (the home page);
 // - content: the latest commit touching a project's Learn content (its
 //   manifest's directory and every directory the manifest lists);
+// - papers: the latest commit touching the math repo's papers/ folder (/papers/);
 // - npm: the latest published version of the project's npm package, which
 //   gates its release pages, so a new release appears once it publishes.
 // A changed pin is a commit to main, which Cloudflare Pages deploys, so README
 // and content edits reach the site within the hour.
 // Run by .github/workflows/sync-content.yml.
 import { readFileSync, writeFileSync } from "node:fs";
-import { PROJECTS } from "../src/site.js";
+import { PROJECTS, PAPERS_REPO } from "../src/site.js";
 
 const file = new URL("../src/data/content-sync.json", import.meta.url);
 const pins = JSON.parse(readFileSync(file, "utf8"));
@@ -54,4 +55,6 @@ for (const project of PROJECTS) {
     pin(project.repo, "npm", (await res.json())["dist-tags"]?.latest);
   }
 }
+// papers: the latest commit touching the papers repo's papers/ (index.json and PDFs).
+pin(PAPERS_REPO, "papers", await latest(PAPERS_REPO, ["papers"]));
 writeFileSync(file, JSON.stringify(pins, null, 2) + "\n");

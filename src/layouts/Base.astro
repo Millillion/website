@@ -7,6 +7,7 @@ const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tag
 const path = Astro.url.pathname;
 const nav = [
   ["/projects/", "Projects"],
+  ["/papers/", "Papers"],
   ["/learn/", "Learn"],
   ["/blog/", "Blog"],
   ["/podcast/", "Podcast"],
@@ -39,6 +40,7 @@ const canonical = new URL(path, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)" />
+    <slot name="head" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet" />
